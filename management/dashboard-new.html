@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard · VitalWear Management</title>
+  <script src="https://kit.fontawesome.com/96e37b53f1.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy:       #0F1F3D;
+      --navy-mid:   #1B3A6B;
+      --sky:        #2E96D5;
+      --sky-light:  #E8F4FD;
+      --teal:       #0ABFBC;
+      --teal-light: #E0FAF9;
+      --white:      #FFFFFF;
+      --surface:    #F4F7FB;
+      --card:       #FFFFFF;
+      --border:     #DDE3EE;
+      --text-1:     #0F1F3D;
+      --text-2:     #4A5E82;
+      --text-3:     #8A9DBF;
+      --success:    #10B981;
+      --warning:    #F59E0B;
+      --danger:     #EF4444;
+      --sidebar-w:  272px;
+      --topbar-h:   68px;
+      --radius:     10px;
+      --radius-lg:  16px;
+      --radius-xl:  22px;
+      --shadow-sm:  0 1px 4px rgba(15,31,61,0.07);
+      --shadow:     0 4px 16px rgba(15,31,61,0.09);
+      --shadow-lg:  0 12px 40px rgba(15,31,61,0.14);
+      --transition: 200ms cubic-bezier(.4,0,.2,1);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text-1);-webkit-font-smoothing:antialiased}
+
+    /* ── SIDEBAR ── */
+    #sidebar{
+      position:fixed;left:0;top:0;width:var(--sidebar-w);height:100vh;
+      background:var(--navy);display:flex;flex-direction:column;
+      z-index:200;overflow-y:auto;overflow-x:hidden;
+      transition:transform var(--transition);
+    }
+    .sb-brand{
+      display:flex;align-items:center;gap:12px;
+      padding:26px 24px 20px;border-bottom:1px solid rgba(255,255,255,0.07);
+    }
+    .sb-brand-icon{
+      width:40px;height:40px;border-radius:10px;
+      background:linear-gradient(135deg,var(--sky),var(--teal));
+      display:flex;align-items:center;justify-content:center;
+      font-size:18px;color:#fff;flex-shrink:0;
+    }
+    .sb-brand-name{font-family:'Outfit',sans-serif;font-weight:800;font-size:18px;color:#fff;line-height:1}
+    .sb-brand-sub{font-size:11px;color:rgba(255,255,255,0.45);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+
+    .sb-section-label{
+      font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+      color:rgba(255,255,255,0.3);padding:20px 24px 8px;
+    }
+    .sb-nav{padding:0 12px;}
+    .sb-nav a{
+      display:flex;align-items:center;gap:12px;
+      padding:10px 14px;border-radius:var(--radius);margin-bottom:2px;
+      color:rgba(255,255,255,0.6);text-decoration:none;font-size:14px;font-weight:500;
+      transition:background var(--transition),color var(--transition),transform var(--transition);
+      position:relative;
+    }
+    .sb-nav a i{width:18px;text-align:center;font-size:14px;flex-shrink:0}
+    .sb-nav a:hover{background:rgba(255,255,255,0.07);color:#fff;transform:translateX(3px)}
+    .sb-nav a.active{
+      background:linear-gradient(90deg,rgba(46,150,213,0.25),rgba(10,191,188,0.15));
+      color:#fff;
+    }
+    .sb-nav a.active::before{
+      content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);
+      height:60%;width:3px;border-radius:0 3px 3px 0;
+      background:linear-gradient(180deg,var(--sky),var(--teal));
+    }
+    .sb-badge{
+      margin-left:auto;background:var(--danger);color:#fff;
+      font-size:10px;font-weight:700;border-radius:20px;padding:2px 7px;
+    }
+    .sb-footer{
+      margin-top:auto;padding:20px;border-top:1px solid rgba(255,255,255,0.07);
+    }
+    .sb-logout{
+      display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;
+      background:rgba(239,68,68,0.12);color:rgba(239,68,68,0.8);border:none;
+      border-radius:var(--radius);cursor:pointer;font-size:13px;font-weight:600;
+      transition:background var(--transition),color var(--transition);
+      font-family:'DM Sans',sans-serif;
+    }
+    .sb-logout:hover{background:rgba(239,68,68,0.22);color:#EF4444}
+
+    /* ── TOPBAR ── */
+    #topbar{
+      position:fixed;left:var(--sidebar-w);top:0;right:0;height:var(--topbar-h);
+      background:var(--white);border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 32px;z-index:100;
+      box-shadow:var(--shadow-sm);transition:left var(--transition);
+    }
+    .tb-left{display:flex;align-items:center;gap:14px}
+    .tb-title{font-family:'Outfit',sans-serif;font-weight:700;font-size:17px;color:var(--text-1)}
+    .tb-breadcrumb{font-size:13px;color:var(--text-3)}
+    .tb-right{display:flex;align-items:center;gap:16px}
+    .tb-chip{
+      display:flex;align-items:center;gap:7px;background:var(--sky-light);
+      border:1px solid rgba(46,150,213,0.2);border-radius:20px;
+      padding:6px 14px;font-size:12px;font-weight:600;color:var(--sky);
+    }
+    .tb-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--success);flex-shrink:0}
+    .tb-user{
+      display:flex;align-items:center;gap:10px;
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius-xl);padding:6px 14px 6px 7px;cursor:pointer;
+    }
+    .tb-avatar{
+      width:30px;height:30px;border-radius:50%;
+      background:linear-gradient(135deg,var(--sky),var(--teal));
+      display:flex;align-items:center;justify-content:center;
+      color:#fff;font-weight:700;font-size:13px;flex-shrink:0;
+    }
+    .tb-username{font-size:13px;font-weight:600;color:var(--text-1)}
+    .tb-mobile-toggle{display:none;background:none;border:none;cursor:pointer;padding:4px;font-size:20px;color:var(--text-1)}
+
+    /* ── MAIN ── */
+    #main{
+      margin-left:var(--sidebar-w);margin-top:var(--topbar-h);
+      min-height:calc(100vh - var(--topbar-h));padding:32px;
+      transition:margin-left var(--transition);
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-hero{
+      background:linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 60%,#1e4a8a 100%);
+      border-radius:var(--radius-xl);padding:36px 40px;margin-bottom:28px;
+      position:relative;overflow:hidden;
+    }
+    .page-hero::before{
+      content:'';position:absolute;right:-60px;top:-60px;
+      width:280px;height:280px;border-radius:50%;
+      background:rgba(46,150,213,0.12);
+    }
+    .page-hero::after{
+      content:'';position:absolute;right:80px;bottom:-80px;
+      width:180px;height:180px;border-radius:50%;
+      background:rgba(10,191,188,0.1);
+    }
+    .page-hero h1{
+      font-family:'Outfit',sans-serif;font-weight:800;font-size:26px;
+      color:#fff;margin-bottom:6px;position:relative;z-index:1;
+    }
+    .page-hero p{color:rgba(255,255,255,0.65);font-size:14px;position:relative;z-index:1}
+    .page-hero-actions{margin-top:20px;display:flex;gap:10px;position:relative;z-index:1;flex-wrap:wrap}
+
+    /* ── STAT CARDS ── */
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+    .stat-card{
+      background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);
+      padding:22px 24px;display:flex;align-items:flex-start;gap:16px;
+      box-shadow:var(--shadow-sm);transition:box-shadow var(--transition),transform var(--transition);
+      cursor:default;
+    }
+    .stat-card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+    .stat-icon{
+      width:46px;height:46px;border-radius:12px;display:flex;
+      align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+    }
+    .stat-body{flex:1;min-width:0}
+    .stat-label{font-size:12px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+    .stat-num{font-family:'Outfit',sans-serif;font-weight:800;font-size:30px;color:var(--text-1);line-height:1}
+    .stat-sub{font-size:12px;color:var(--text-3);margin-top:4px}
+
+    /* ── CARDS ── */
+    .card{
+      background:var(--card);border:1px solid var(--border);
+      border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden;
+    }
+    .card-header{
+      padding:20px 24px;border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+    }
+    .card-title{font-family:'Outfit',sans-serif;font-weight:700;font-size:15px;color:var(--text-1);display:flex;align-items:center;gap:9px}
+    .card-title i{color:var(--sky)}
+    .card-body{padding:24px}
+
+    /* ── TABLES ── */
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse}
+    thead th{
+      background:var(--surface);padding:12px 18px;
+      font-size:11px;font-weight:700;color:var(--text-3);
+      text-transform:uppercase;letter-spacing:.08em;
+      border-bottom:1px solid var(--border);white-space:nowrap;text-align:left;
+    }
+    tbody tr{border-bottom:1px solid var(--border);transition:background var(--transition)}
+    tbody tr:last-child{border-bottom:none}
+    tbody tr:hover{background:var(--surface)}
+    td{padding:14px 18px;font-size:14px;color:var(--text-2);vertical-align:middle}
+    td strong{color:var(--text-1);font-weight:600}
+
+    /* ── BADGES ── */
+    .badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
+    .badge-success{background:rgba(16,185,129,0.12);color:#059669}
+    .badge-warning{background:rgba(245,158,11,0.12);color:#D97706}
+    .badge-danger {background:rgba(239,68,68,0.12);color:#DC2626}
+    .badge-sky    {background:rgba(46,150,213,0.12);color:var(--sky)}
+    .badge-teal   {background:rgba(10,191,188,0.12);color:#0891B2}
+    .badge-navy   {background:rgba(15,31,61,0.1);color:var(--navy-mid)}
+    .badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+
+    /* ── BUTTONS ── */
+    .btn{
+      display:inline-flex;align-items:center;gap:8px;padding:10px 20px;
+      border-radius:var(--radius);border:none;cursor:pointer;
+      font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;
+      transition:all var(--transition);text-decoration:none;white-space:nowrap;
+    }
+    .btn-primary{background:linear-gradient(135deg,var(--sky),#1E7AB8);color:#fff;box-shadow:0 2px 8px rgba(46,150,213,0.35)}
+    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(46,150,213,0.45)}
+    .btn-teal{background:linear-gradient(135deg,var(--teal),#079994);color:#fff;box-shadow:0 2px 8px rgba(10,191,188,0.35)}
+    .btn-teal:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(10,191,188,0.45)}
+    .btn-navy{background:var(--navy);color:#fff}
+    .btn-navy:hover{background:var(--navy-mid);transform:translateY(-1px)}
+    .btn-ghost{background:transparent;color:var(--text-2);border:1.5px solid var(--border)}
+    .btn-ghost:hover{border-color:var(--sky);color:var(--sky);background:var(--sky-light)}
+    .btn-danger-outline{background:transparent;color:var(--danger);border:1.5px solid rgba(239,68,68,0.3)}
+    .btn-danger-outline:hover{background:rgba(239,68,68,0.07);border-color:var(--danger)}
+    .btn-success{background:linear-gradient(135deg,#10B981,#059669);color:#fff}
+    .btn-success:hover{transform:translateY(-1px)}
+    .btn-sm{padding:7px 14px;font-size:12px}
+    .btn-lg{padding:13px 28px;font-size:15px}
+    .btn:disabled{opacity:.55;cursor:not-allowed;transform:none !important;box-shadow:none !important}
+
+    /* ── FORMS ── */
+    .form-group{margin-bottom:18px}
+    .form-label{display:block;margin-bottom:7px;font-size:13px;font-weight:600;color:var(--text-1)}
+    .form-control{
+      width:100%;padding:10px 14px;border:1.5px solid var(--border);
+      border-radius:var(--radius);background:var(--white);color:var(--text-1);
+      font-family:'DM Sans',sans-serif;font-size:14px;
+      transition:border-color var(--transition),box-shadow var(--transition);
+    }
+    .form-control:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px rgba(46,150,213,0.12)}
+    .form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+    /* ── MODAL ── */
+    .modal-backdrop{
+      display:none;position:fixed;inset:0;z-index:500;
+      background:rgba(15,31,61,0.5);backdrop-filter:blur(4px);
+      align-items:center;justify-content:center;
+    }
+    .modal-backdrop.open{display:flex}
+    .modal{
+      background:var(--white);border-radius:var(--radius-xl);
+      padding:32px;width:94%;max-width:480px;
+      box-shadow:var(--shadow-lg);animation:modalIn .2s ease;
+    }
+    .modal-wide{max-width:680px}
+    @keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+    .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+    .modal-title{font-family:'Outfit',sans-serif;font-weight:700;font-size:18px;color:var(--text-1)}
+    .modal-close{background:var(--surface);border:1px solid var(--border);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2);transition:all var(--transition)}
+    .modal-close:hover{background:var(--border);color:var(--text-1)}
+    .modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
+
+    /* ── ALERTS ── */
+    .alert{
+      display:none;padding:13px 18px;border-radius:var(--radius);
+      font-size:13px;font-weight:500;margin-bottom:20px;
+      align-items:center;gap:9px;
+    }
+    .alert.show{display:flex}
+    .alert-success{background:rgba(16,185,129,0.1);color:#065F46;border:1px solid rgba(16,185,129,0.25)}
+    .alert-danger {background:rgba(239,68,68,0.1);color:#991B1B;border:1px solid rgba(239,68,68,0.25)}
+
+    /* ── TOAST ── */
+    #toast-container{position:fixed;top:84px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+    .toast{
+      background:var(--navy);color:#fff;padding:13px 18px;border-radius:var(--radius);
+      font-size:13px;font-weight:500;min-width:260px;max-width:360px;
+      box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;
+      animation:toastIn .25s ease;pointer-events:all;
+    }
+    .toast-success{border-left:3px solid var(--success)}
+    .toast-danger {border-left:3px solid var(--danger)}
+    .toast-info   {border-left:3px solid var(--sky)}
+    @keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+    @keyframes toastOut{to{opacity:0;transform:translateX(20px)}}
+
+    /* ── GRID LAYOUTS ── */
+    .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+
+    /* ── CHARTS GRID ── */
+    .charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px;margin-bottom:28px}
+    .chart-wrap{position:relative;height:260px;width:100%}
+
+    /* ── ACTIVITY FEED ── */
+    .activity-item{
+      display:flex;align-items:flex-start;gap:14px;
+      padding:14px 0;border-bottom:1px solid var(--border);
+    }
+    .activity-item:last-child{border-bottom:none}
+    .activity-dot{
+      width:34px;height:34px;border-radius:50%;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;font-size:13px;margin-top:1px;
+    }
+    .activity-body{flex:1}
+    .activity-text{font-size:13px;color:var(--text-1);line-height:1.5}
+    .activity-time{font-size:12px;color:var(--text-3);margin-top:3px}
+
+    /* ── EMPTY STATE ── */
+    .empty-state{text-align:center;padding:52px 24px;color:var(--text-3)}
+    .empty-state i{font-size:44px;margin-bottom:14px;display:block;opacity:.4}
+    .empty-state h3{font-family:'Outfit',sans-serif;font-weight:700;font-size:16px;color:var(--text-2);margin-bottom:6px}
+    .empty-state p{font-size:13px;max-width:280px;margin:0 auto}
+
+    /* ── CONFIRM DIALOG ── */
+    .confirm-modal{max-width:400px}
+    .confirm-icon{
+      width:60px;height:60px;border-radius:50%;margin:0 auto 16px;
+      display:flex;align-items:center;justify-content:center;font-size:24px;
+    }
+    .confirm-icon-danger{background:rgba(239,68,68,0.1);color:var(--danger)}
+    .confirm-icon-success{background:rgba(16,185,129,0.1);color:var(--success)}
+
+    /* ── TABS ── */
+    .tabs{display:flex;gap:4px;background:var(--surface);border-radius:var(--radius-lg);padding:5px;margin-bottom:24px;width:fit-content;flex-wrap:wrap}
+    .tab-btn{
+      padding:9px 20px;border-radius:var(--radius);border:none;background:transparent;
+      color:var(--text-2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;
+      cursor:pointer;transition:all var(--transition);
+    }
+    .tab-btn:hover{color:var(--sky)}
+    .tab-btn.active{background:var(--white);color:var(--sky);box-shadow:var(--shadow-sm)}
+    .tab-panel{display:none}
+    .tab-panel.active{display:block}
+
+    /* ── USER / DEVICE CARDS ── */
+    .user-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+    .user-card{
+      background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);
+      padding:22px;transition:box-shadow var(--transition),transform var(--transition);
+    }
+    .user-card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+    .user-card-header{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+    .user-avatar{
+      width:48px;height:48px;border-radius:12px;
+      display:flex;align-items:center;justify-content:center;
+      font-family:'Outfit',sans-serif;font-weight:800;font-size:18px;color:#fff;flex-shrink:0;
+    }
+    .ua-sky{background:linear-gradient(135deg,var(--sky),#1A5F9A)}
+    .ua-teal{background:linear-gradient(135deg,var(--teal),#0891B2)}
+    .ua-navy{background:linear-gradient(135deg,var(--navy-mid),#0F1F3D)}
+    .user-name{font-weight:700;font-size:15px;color:var(--text-1);margin-bottom:2px}
+    .user-email{font-size:12px;color:var(--text-3)}
+    .user-card-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+    /* ── DEVICE CARDS ── */
+    .device-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+    .device-card{
+      background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);
+      overflow:hidden;transition:box-shadow var(--transition),transform var(--transition);
+    }
+    .device-card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+    .device-card-top{
+      padding:16px 20px;background:linear-gradient(135deg,var(--sky-light),#fff);
+      border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;
+    }
+    .device-serial{font-family:'Outfit',sans-serif;font-weight:800;font-size:16px;color:var(--navy)}
+    .device-card-body{padding:16px 20px}
+    .device-info-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px}
+    .device-info-row:last-of-type{margin-bottom:14px}
+    .di-label{color:var(--text-3);font-weight:500}
+    .di-value{color:var(--text-1);font-weight:600}
+    .device-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+    /* ── ASSIGN CARDS ── */
+    .pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;max-height:340px;overflow-y:auto;padding:2px}
+    .pick-card{
+      padding:14px 16px;border-radius:var(--radius-lg);border:2px solid var(--border);
+      cursor:pointer;transition:all var(--transition);background:var(--white);
+    }
+    .pick-card:hover{border-color:var(--sky);background:var(--sky-light)}
+    .pick-card.selected{border-color:var(--sky);background:var(--sky-light)}
+    .pick-card.selected .pick-check{display:flex}
+    .pick-title{font-weight:700;font-size:14px;color:var(--text-1);margin-bottom:3px}
+    .pick-sub{font-size:12px;color:var(--text-3)}
+    .pick-check{
+      width:20px;height:20px;border-radius:50%;background:var(--sky);
+      color:#fff;font-size:10px;display:none;align-items:center;justify-content:center;
+      margin-left:auto;flex-shrink:0;
+    }
+    .pick-card-inner{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+
+    /* ── REPORTS TABLE ── */
+    .report-section{margin-bottom:28px}
+
+    /* ── SCROLL CUSTOM ── */
+    ::-webkit-scrollbar{width:5px;height:5px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+    ::-webkit-scrollbar-thumb:hover{background:var(--text-3)}
+
+    /* ── MOBILE ── */
+    .overlay{display:none;position:fixed;inset:0;z-index:190;background:rgba(15,31,61,0.45)}
+    @media(max-width:900px){
+      :root{--sidebar-w:0px}
+      #sidebar{transform:translateX(-272px);width:272px}
+      #sidebar.open{transform:translateX(0)}
+      .overlay.show{display:block}
+      #main{margin-left:0;padding:20px 16px}
+      .tb-mobile-toggle{display:block}
+      .charts-grid{grid-template-columns:1fr}
+      .stats-grid{grid-template-columns:repeat(2,1fr)}
+      .grid-2,.grid-3{grid-template-columns:1fr}
+      .form-grid-2{grid-template-columns:1fr}
+      .page-hero{padding:26px 22px}
+      .page-hero h1{font-size:20px}
+    }
+    @media(max-width:480px){
+      .stats-grid{grid-template-columns:1fr 1fr}
+      .stat-num{font-size:24px}
+    }
+  </style>
+</head>
+<body>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-brand-icon"><i class="fa fa-heart-pulse"></i></div>
+    <div><div class="sb-brand-name">VitalWear</div><div class="sb-brand-sub">Management</div></div>
+  </div>
+
+  <div class="sb-section-label">Main Menu</div>
+  <div class="sb-nav">
+    <a href="dashboard.html" class="active"><i class="fa fa-gauge"></i> Dashboard</a>
+    <a href="users.html"><i class="fa fa-users"></i> Manage Users</a>
+    <a href="devices.html"><i class="fa fa-microchip"></i> Devices</a>
+    <a href="assign-device.html"><i class="fa fa-link"></i> Assign Device</a>
+    <a href="verify-return.html"><i class="fa fa-rotate-left"></i> Verify Return</a>
+    <a href="reports.html"><i class="fa fa-chart-bar"></i> Reports</a>
+  </div>
+
+  <div class="sb-footer">
+    <button class="sb-logout" onclick="logout()"><i class="fa fa-right-from-bracket"></i> Sign Out</button>
+  </div>
+</nav>
+
+<!-- TOPBAR -->
+<header id="topbar">
+  <div class="tb-left">
+    <button class="tb-mobile-toggle" onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
+    <div>
+      <div class="tb-title">Dashboard</div>
+      <div class="tb-breadcrumb">Overview &amp; Analytics</div>
+    </div>
+  </div>
+  <div class="tb-right">
+    <div class="tb-chip"><span class="dot"></span>System Online</div>
+    <div class="tb-user">
+      <div class="tb-avatar" id="tb-avatar">M</div>
+      <span class="tb-username" id="tb-username">Loading…</span>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN CONTENT -->
+<main id="main">
+
+  <!-- Hero -->
+  <div class="page-hero">
+    <h1><i class="fa fa-gauge" style="opacity:.7"></i> &nbsp;Management Dashboard</h1>
+    <p>VitalWear Device Management System · Real-time operational overview</p>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="stats-grid" id="stats-grid">
+    <!-- populated by JS -->
+  </div>
+
+  <!-- Charts -->
+  <div class="charts-grid">
+    <div class="card">
+      <div class="card-header"><span class="card-title"><i class="fa fa-chart-pie"></i> Device Status</span></div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="deviceStatusChart"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title"><i class="fa fa-chart-line"></i> Incident Trends (7 days)</span></div>
+      <div class="card-body"><div class="chart-wrap"><canvas id="incidentTrendsChart"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="fa fa-clock"></i> Recent Activity</span>
+      <button class="btn btn-ghost btn-sm" onclick="refreshActivities()"><i class="fa fa-rotate"></i> Refresh</button>
+    </div>
+    <div class="card-body" id="activity-feed">
+      <div class="empty-state"><i class="fa fa-clock"></i><h3>No activities yet</h3><p>Activities will appear here as users interact with the system.</p></div>
+    </div>
+  </div>
+
+</main>
+
+<script src="../js/database.js"></script>
+<script src="../js/screen-detection.js"></script>
+<script>
+  /* ── AUTH ── */
+  function checkAuth(){
+    if(sessionStorage.getItem('current_role')!=='management'){
+      window.location.href='../index.html';
+    }
+  }
+  function logout(){sessionStorage.clear();window.location.href='../index.html'}
+
+  /* ── SIDEBAR TOGGLE ── */
+  function toggleSidebar(){
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+  }
+  function closeSidebar(){
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('show');
+  }
+
+  /* ── TOAST ── */
+  function toast(msg,type='info'){
+    const t=document.createElement('div');
+    t.className=`toast toast-${type}`;
+    const icons={success:'fa-circle-check',danger:'fa-circle-exclamation',info:'fa-circle-info'};
+    t.innerHTML=`<i class="fa ${icons[type]||icons.info}"></i> ${msg}`;
+    document.getElementById('toast-container').appendChild(t);
+    setTimeout(()=>{t.style.animation='toastOut .3s ease forwards';setTimeout(()=>t.remove(),300)},3200);
+  }
+
+  /* ── STATS ── */
+  function renderStats(){
+    const s=window.vitalwearDB.getStats();
+    const cards=[
+      {label:'Total Devices',   val:s.totalDevices,     icon:'fa-microchip',  clr:'#2E96D5',bg:'rgba(46,150,213,0.1)'},
+      {label:'Available',       val:s.availableDevices, icon:'fa-circle-check',clr:'#10B981',bg:'rgba(16,185,129,0.1)'},
+      {label:'Assigned',        val:s.assignedDevices,  icon:'fa-link',        clr:'#F59E0B',bg:'rgba(245,158,11,0.1)'},
+      {label:'Maintenance',     val:s.maintenanceDevices,icon:'fa-wrench',     clr:'#EF4444',bg:'rgba(239,68,68,0.1)'},
+      {label:'Active Incidents',val:s.ongoingIncidents||0,icon:'fa-triangle-exclamation',clr:'#EF4444',bg:'rgba(239,68,68,0.1)'},
+      {label:'Completed Incidents',val:s.completedIncidents||0,icon:'fa-check-double',clr:'#10B981',bg:'rgba(16,185,129,0.1)'},
+    ];
+    document.getElementById('stats-grid').innerHTML=cards.map(c=>`
+      <div class="stat-card">
+        <div class="stat-icon" style="background:${c.bg};color:${c.clr}"><i class="fa ${c.icon}"></i></div>
+        <div class="stat-body">
+          <div class="stat-label">${c.label}</div>
+          <div class="stat-num">${c.val}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  /* ── CHARTS ── */
+  function renderCharts(){
+    const s=window.vitalwearDB.getStats();
+    const incidents=window.vitalwearDB.getIncidents?window.vitalwearDB.getIncidents():[];
+
+    /* Pie */
+    new Chart(document.getElementById('deviceStatusChart'),{
+      type:'doughnut',
+      data:{
+        labels:['Available','Assigned','Maintenance'],
+        datasets:[{data:[s.availableDevices,s.assignedDevices,s.maintenanceDevices],
+          backgroundColor:['#10B981','#F59E0B','#EF4444'],
+          borderWidth:2,borderColor:'#fff',hoverOffset:6}]
+      },
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'bottom',labels:{padding:16,font:{family:'DM Sans',size:12}}}}}
+    });
+
+    /* Line — last 7 days */
+    const labels=[],active=[],done=[];
+    for(let i=6;i>=0;i--){
+      const d=new Date();d.setDate(d.getDate()-i);
+      labels.push(d.toLocaleDateString('en-US',{month:'short',day:'numeric'}));
+      const day=incidents.filter(x=>new Date(x.created_at).toDateString()===d.toDateString());
+      active.push(day.filter(x=>x.status==='ongoing'||x.status==='transferred').length);
+      done.push(day.filter(x=>x.status==='completed').length);
+    }
+    new Chart(document.getElementById('incidentTrendsChart'),{
+      type:'line',
+      data:{labels,datasets:[
+        {label:'Active',data:active,borderColor:'#EF4444',backgroundColor:'rgba(239,68,68,0.08)',tension:.4,fill:true,pointBackgroundColor:'#EF4444'},
+        {label:'Completed',data:done,borderColor:'#10B981',backgroundColor:'rgba(16,185,129,0.08)',tension:.4,fill:true,pointBackgroundColor:'#10B981'}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'bottom',labels:{padding:16,font:{family:'DM Sans',size:12}}}},
+        scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{family:'DM Sans'}}},
+                x:{grid:{display:false},ticks:{font:{family:'DM Sans'}}}}}
+    });
+  }
+
+  /* ── ACTIVITY ── */
+  function refreshActivities(){
+    const activities=window.vitalwearDB.getRecentActivities?window.vitalwearDB.getRecentActivities(10):[];
+    const el=document.getElementById('activity-feed');
+    if(!activities.length){
+      el.innerHTML='<div class="empty-state"><i class="fa fa-clock"></i><h3>No recent activities</h3><p>System activity will appear here.</p></div>';
+      return;
+    }
+    const roleColor={management:'ua-sky',rescuer:'ua-teal',responder:'ua-navy'};
+    el.innerHTML=activities.map(a=>`
+      <div class="activity-item">
+        <div class="user-avatar ${roleColor[a.user_role]||'ua-sky'}" style="width:34px;height:34px;font-size:13px;border-radius:9px">${(a.user_name||'?').charAt(0)}</div>
+        <div class="activity-body">
+          <div class="activity-text"><strong>${a.user_name||'Unknown'}</strong> &middot; ${a.description||''}</div>
+          <div class="activity-time">${new Date(a.created_at).toLocaleString()}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  /* ── INIT ── */
+  document.addEventListener('DOMContentLoaded',()=>{
+    if(window.screenDetector&&window.screenDetector.disableForSmallScreens())return;
+    checkAuth();
+    const role=sessionStorage.getItem('current_role');
+    const u=window.vitalwearDB.getUsers(role)[0]||{name:'Management'};
+    document.getElementById('tb-username').textContent=u.name;
+    document.getElementById('tb-avatar').textContent=u.name.charAt(0).toUpperCase();
+    renderStats();
+    renderCharts();
+    refreshActivities();
+  });
+</script>
+</body>
+</html>

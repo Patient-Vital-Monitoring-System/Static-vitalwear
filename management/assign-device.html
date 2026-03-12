@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Assign Device · VitalWear</title>
+  <script src="https://kit.fontawesome.com/96e37b53f1.js" crossorigin="anonymous"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--navy:#0F1F3D;--navy-mid:#1B3A6B;--sky:#2E96D5;--sky-light:#E8F4FD;--teal:#0ABFBC;--teal-light:#E0FAF9;--white:#FFFFFF;--surface:#F4F7FB;--card:#FFFFFF;--border:#DDE3EE;--text-1:#0F1F3D;--text-2:#4A5E82;--text-3:#8A9DBF;--success:#10B981;--warning:#F59E0B;--danger:#EF4444;--sidebar-w:272px;--topbar-h:68px;--radius:10px;--radius-lg:16px;--radius-xl:22px;--shadow-sm:0 1px 4px rgba(15,31,61,0.07);--shadow:0 4px 16px rgba(15,31,61,0.09);--shadow-lg:0 12px 40px rgba(15,31,61,0.14);--transition:200ms cubic-bezier(.4,0,.2,1)}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text-1);-webkit-font-smoothing:antialiased}
+    #sidebar{position:fixed;left:0;top:0;width:var(--sidebar-w);height:100vh;background:var(--navy);display:flex;flex-direction:column;z-index:200;overflow-y:auto;overflow-x:hidden;transition:transform var(--transition)}
+    .sb-brand{display:flex;align-items:center;gap:12px;padding:26px 24px 20px;border-bottom:1px solid rgba(255,255,255,0.07)}
+    .sb-brand-icon{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--sky),var(--teal));display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;flex-shrink:0}
+    .sb-brand-name{font-family:'Outfit',sans-serif;font-weight:800;font-size:18px;color:#fff;line-height:1}
+    .sb-brand-sub{font-size:11px;color:rgba(255,255,255,0.45);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+    .sb-section-label{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,0.3);padding:20px 24px 8px}
+    .sb-nav{padding:0 12px}
+    .sb-nav a{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--radius);margin-bottom:2px;color:rgba(255,255,255,0.6);text-decoration:none;font-size:14px;font-weight:500;transition:background var(--transition),color var(--transition),transform var(--transition);position:relative}
+    .sb-nav a i{width:18px;text-align:center;font-size:14px;flex-shrink:0}
+    .sb-nav a:hover{background:rgba(255,255,255,0.07);color:#fff;transform:translateX(3px)}
+    .sb-nav a.active{background:linear-gradient(90deg,rgba(46,150,213,0.25),rgba(10,191,188,0.15));color:#fff}
+    .sb-nav a.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);height:60%;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,var(--sky),var(--teal))}
+    .sb-footer{margin-top:auto;padding:20px;border-top:1px solid rgba(255,255,255,0.07)}
+    .sb-logout{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;background:rgba(239,68,68,0.12);color:rgba(239,68,68,0.8);border:none;border-radius:var(--radius);cursor:pointer;font-size:13px;font-weight:600;transition:background var(--transition),color var(--transition);font-family:'DM Sans',sans-serif}
+    .sb-logout:hover{background:rgba(239,68,68,0.22);color:#EF4444}
+    #topbar{position:fixed;left:var(--sidebar-w);top:0;right:0;height:var(--topbar-h);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 32px;z-index:100;box-shadow:var(--shadow-sm)}
+    .tb-left{display:flex;align-items:center;gap:14px}
+    .tb-title{font-family:'Outfit',sans-serif;font-weight:700;font-size:17px;color:var(--text-1)}
+    .tb-breadcrumb{font-size:13px;color:var(--text-3)}
+    .tb-right{display:flex;align-items:center;gap:16px}
+    .tb-chip{display:flex;align-items:center;gap:7px;background:var(--sky-light);border:1px solid rgba(46,150,213,0.2);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--sky)}
+    .tb-chip .dot{width:7px;height:7px;border-radius:50%;background:var(--success);flex-shrink:0}
+    .tb-user{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:6px 14px 6px 7px}
+    .tb-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--teal));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0}
+    .tb-username{font-size:13px;font-weight:600;color:var(--text-1)}
+    .tb-mobile-toggle{display:none;background:none;border:none;cursor:pointer;padding:4px;font-size:20px;color:var(--text-1)}
+    #main{margin-left:var(--sidebar-w);margin-top:var(--topbar-h);min-height:calc(100vh - var(--topbar-h));padding:32px}
+    .page-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 60%,#1e4a8a 100%);border-radius:var(--radius-xl);padding:36px 40px;margin-bottom:28px;position:relative;overflow:hidden}
+    .page-hero::before{content:'';position:absolute;right:-60px;top:-60px;width:280px;height:280px;border-radius:50%;background:rgba(46,150,213,0.12)}
+    .page-hero::after{content:'';position:absolute;right:80px;bottom:-80px;width:180px;height:180px;border-radius:50%;background:rgba(10,191,188,0.1)}
+    .page-hero h1{font-family:'Outfit',sans-serif;font-weight:800;font-size:26px;color:#fff;margin-bottom:6px;position:relative;z-index:1}
+    .page-hero p{color:rgba(255,255,255,0.65);font-size:14px;position:relative;z-index:1}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:24px}
+    .card-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .card-title{font-family:'Outfit',sans-serif;font-weight:700;font-size:15px;color:var(--text-1);display:flex;align-items:center;gap:9px}
+    .card-title i{color:var(--sky)}
+    .card-body{padding:24px}
+    .badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
+    .badge-success{background:rgba(16,185,129,0.12);color:#059669}
+    .badge-warning{background:rgba(245,158,11,0.12);color:#D97706}
+    .badge-danger{background:rgba(239,68,68,0.12);color:#DC2626}
+    .badge-sky{background:rgba(46,150,213,0.12);color:var(--sky)}
+    .badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:var(--radius);border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;transition:all var(--transition);text-decoration:none;white-space:nowrap}
+    .btn-primary{background:linear-gradient(135deg,var(--sky),#1E7AB8);color:#fff;box-shadow:0 2px 8px rgba(46,150,213,0.35)}
+    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(46,150,213,0.45)}
+    .btn-teal{background:linear-gradient(135deg,var(--teal),#079994);color:#fff;box-shadow:0 2px 8px rgba(10,191,188,0.35)}
+    .btn-teal:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(10,191,188,0.45)}
+    .btn-ghost{background:transparent;color:var(--text-2);border:1.5px solid var(--border)}
+    .btn-ghost:hover{border-color:var(--sky);color:var(--sky);background:var(--sky-light)}
+    .btn-sm{padding:7px 14px;font-size:12px}
+    .btn:disabled{opacity:.5;cursor:not-allowed;transform:none !important;box-shadow:none !important}
+    .form-group{margin-bottom:18px}
+    .form-label{display:block;margin-bottom:7px;font-size:13px;font-weight:600;color:var(--text-1)}
+    .form-control{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius);background:var(--white);color:var(--text-1);font-family:'DM Sans',sans-serif;font-size:14px;transition:border-color var(--transition),box-shadow var(--transition)}
+    .form-control:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px rgba(46,150,213,0.12)}
+    .form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .modal-backdrop{display:none;position:fixed;inset:0;z-index:500;background:rgba(15,31,61,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center}
+    .modal-backdrop.open{display:flex}
+    .modal{background:var(--white);border-radius:var(--radius-xl);padding:32px;width:94%;max-width:520px;box-shadow:var(--shadow-lg);animation:modalIn .2s ease}
+    @keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+    .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+    .modal-title{font-family:'Outfit',sans-serif;font-weight:700;font-size:18px;color:var(--text-1)}
+    .modal-close{background:var(--surface);border:1px solid var(--border);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2)}
+    .modal-close:hover{background:var(--border)}
+    .modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
+    #toast-container{position:fixed;top:84px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+    .toast{background:var(--navy);color:#fff;padding:13px 18px;border-radius:var(--radius);font-size:13px;font-weight:500;min-width:260px;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;animation:toastIn .25s ease;pointer-events:all}
+    .toast-success{border-left:3px solid var(--success)}.toast-danger{border-left:3px solid var(--danger)}.toast-info{border-left:3px solid var(--sky)}
+    @keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+    @keyframes toastOut{to{opacity:0;transform:translateX(20px)}}
+    .overlay{display:none;position:fixed;inset:0;z-index:190;background:rgba(15,31,61,0.45)}
+    /* Stepper */
+    .stepper{display:flex;align-items:center;gap:0;margin-bottom:32px}
+    .step{display:flex;align-items:center;gap:10px;flex:1}
+    .step:last-child{flex:none}
+    .step-circle{width:36px;height:36px;border-radius:50%;border:2px solid var(--border);background:var(--white);display:flex;align-items:center;justify-content:center;font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;color:var(--text-3);flex-shrink:0;transition:all var(--transition)}
+    .step.active .step-circle{border-color:var(--sky);background:var(--sky);color:#fff}
+    .step.done .step-circle{border-color:var(--success);background:var(--success);color:#fff}
+    .step-label{font-size:13px;font-weight:600;color:var(--text-3);transition:color var(--transition)}
+    .step.active .step-label,.step.done .step-label{color:var(--text-1)}
+    .step-line{flex:1;height:2px;background:var(--border);margin:0 10px;transition:background var(--transition)}
+    .step-line.done{background:var(--success)}
+    /* Pick grid */
+    .pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;max-height:320px;overflow-y:auto;padding:2px}
+    .pick-card{padding:14px 16px;border-radius:var(--radius-lg);border:2px solid var(--border);cursor:pointer;transition:all var(--transition);background:var(--white)}
+    .pick-card:hover{border-color:var(--sky);background:var(--sky-light)}
+    .pick-card.selected{border-color:var(--sky);background:var(--sky-light);box-shadow:0 0 0 3px rgba(46,150,213,0.12)}
+    .pick-inner{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+    .pick-check{width:20px;height:20px;border-radius:50%;background:var(--sky);color:#fff;font-size:10px;display:none;align-items:center;justify-content:center;flex-shrink:0}
+    .pick-card.selected .pick-check{display:flex}
+    .pick-title{font-weight:700;font-size:14px;color:var(--text-1);margin-bottom:3px}
+    .pick-sub{font-size:12px;color:var(--text-3)}
+    /* Summary */
+    .summary-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);font-size:14px}
+    .summary-row:last-child{border-bottom:none}
+    .summary-label{color:var(--text-3);font-weight:500}
+    .summary-val{color:var(--text-1);font-weight:700}
+    /* Active assignments table */
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse}
+    thead th{background:var(--surface);padding:12px 18px;font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--border);white-space:nowrap;text-align:left}
+    tbody tr{border-bottom:1px solid var(--border);transition:background var(--transition)}
+    tbody tr:last-child{border-bottom:none}
+    tbody tr:hover{background:var(--surface)}
+    td{padding:14px 18px;font-size:14px;color:var(--text-2);vertical-align:middle}
+    td strong{color:var(--text-1);font-weight:600}
+    .empty-state{text-align:center;padding:52px 24px;color:var(--text-3)}
+    .empty-state i{font-size:44px;margin-bottom:14px;display:block;opacity:.4}
+    .empty-state h3{font-family:'Outfit',sans-serif;font-weight:700;font-size:16px;color:var(--text-2);margin-bottom:6px}
+    ::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+    @media(max-width:900px){:root{--sidebar-w:0px}#sidebar{transform:translateX(-272px);width:272px}#sidebar.open{transform:translateX(0)}.overlay.show{display:block}#main{margin-left:0;padding:20px 16px}.tb-mobile-toggle{display:block}.form-grid-2{grid-template-columns:1fr}.page-hero{padding:26px 22px}.page-hero h1{font-size:20px}.pick-grid{grid-template-columns:1fr 1fr}.stepper{gap:4px}.step-label{display:none}}
+  </style>
+</head>
+<body>
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+<div id="toast-container"></div>
+
+<nav id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-brand-icon"><i class="fa fa-heart-pulse"></i></div>
+    <div><div class="sb-brand-name">VitalWear</div><div class="sb-brand-sub">Management</div></div>
+  </div>
+  <div class="sb-section-label">Main Menu</div>
+  <div class="sb-nav">
+    <a href="dashboard.html"><i class="fa fa-gauge"></i> Dashboard</a>
+    <a href="users.html"><i class="fa fa-users"></i> Manage Users</a>
+    <a href="devices.html"><i class="fa fa-microchip"></i> Devices</a>
+    <a href="assign-device.html" class="active"><i class="fa fa-link"></i> Assign Device</a>
+    <a href="verify-return.html"><i class="fa fa-rotate-left"></i> Verify Return</a>
+    <a href="reports.html"><i class="fa fa-chart-bar"></i> Reports</a>
+  </div>
+  <div class="sb-footer"><button class="sb-logout" onclick="logout()"><i class="fa fa-right-from-bracket"></i> Sign Out</button></div>
+</nav>
+
+<header id="topbar">
+  <div class="tb-left">
+    <button class="tb-mobile-toggle" onclick="toggleSidebar()"><i class="fa fa-bars"></i></button>
+    <div><div class="tb-title">Assign Device</div><div class="tb-breadcrumb">Assign devices to responders</div></div>
+  </div>
+  <div class="tb-right">
+    <div class="tb-chip"><span class="dot"></span>System Online</div>
+    <div class="tb-user"><div class="tb-avatar" id="tb-avatar">M</div><span class="tb-username" id="tb-username">Loading…</span></div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="page-hero">
+    <h1><i class="fa fa-link" style="opacity:.7"></i> &nbsp;Assign Device</h1>
+    <p>Assign available devices to responders — only responders can be assigned devices</p>
+  </div>
+
+  <!-- NEW ASSIGNMENT WIZARD -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="fa fa-plus-circle"></i> New Assignment</span>
+      <button class="btn btn-ghost btn-sm" onclick="resetWizard()"><i class="fa fa-rotate"></i> Reset</button>
+    </div>
+    <div class="card-body">
+      <!-- Stepper -->
+      <div class="stepper" id="stepper">
+        <div class="step active" id="step-1">
+          <div class="step-circle">1</div>
+          <span class="step-label">Select Device</span>
+        </div>
+        <div class="step-line" id="line-1"></div>
+        <div class="step" id="step-2">
+          <div class="step-circle">2</div>
+          <span class="step-label">Select Responder</span>
+        </div>
+        <div class="step-line" id="line-2"></div>
+        <div class="step" id="step-3">
+          <div class="step-circle">3</div>
+          <span class="step-label">Confirm</span>
+        </div>
+      </div>
+
+      <!-- STEP 1: Pick Device -->
+      <div id="step-panel-1">
+        <div style="margin-bottom:14px">
+          <div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:15px;color:var(--text-1);margin-bottom:4px">Choose an Available Device</div>
+          <div style="font-size:13px;color:var(--text-3)">Only devices with status "Available" are shown.</div>
+        </div>
+        <div class="pick-grid" id="device-pick-grid"></div>
+        <div style="margin-top:20px;display:flex;justify-content:flex-end">
+          <button class="btn btn-primary" id="btn-step1-next" disabled onclick="goStep(2)">
+            Next: Select Responder <i class="fa fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Pick Responder (ONLY RESPONDERS) -->
+      <div id="step-panel-2" style="display:none">
+        <div style="margin-bottom:14px">
+          <div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:15px;color:var(--text-1);margin-bottom:4px">Select a Responder</div>
+          <div style="font-size:13px;color:var(--text-3)">Only active responders without a currently assigned device are listed.</div>
+        </div>
+        <div class="pick-grid" id="responder-pick-grid"></div>
+        <div style="margin-top:20px;display:flex;justify-content:space-between">
+          <button class="btn btn-ghost" onclick="goStep(1)"><i class="fa fa-arrow-left"></i> Back</button>
+          <button class="btn btn-primary" id="btn-step2-next" disabled onclick="goStep(3)">
+            Next: Review <i class="fa fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Confirm -->
+      <div id="step-panel-3" style="display:none">
+        <div style="margin-bottom:14px">
+          <div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:15px;color:var(--text-1);margin-bottom:4px">Review &amp; Confirm Assignment</div>
+          <div style="font-size:13px;color:var(--text-3)">Please verify the details before confirming.</div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:20px">
+          <div class="summary-row"><span class="summary-label">Device Serial</span><span class="summary-val" id="confirm-serial">—</span></div>
+          <div class="summary-row"><span class="summary-label">Device Type</span><span class="summary-val" id="confirm-type">—</span></div>
+          <div class="summary-row"><span class="summary-label">Assigned To</span><span class="summary-val" id="confirm-responder">—</span></div>
+          <div class="summary-row"><span class="summary-label">Responder Email</span><span class="summary-val" id="confirm-email">—</span></div>
+          <div class="summary-row"><span class="summary-label">Assignment Date</span><span class="summary-val" id="confirm-date">—</span></div>
+        </div>
+        <div style="display:flex;justify-content:space-between">
+          <button class="btn btn-ghost" onclick="goStep(2)"><i class="fa fa-arrow-left"></i> Back</button>
+          <button class="btn btn-teal" onclick="confirmAssignment()"><i class="fa fa-check"></i> Confirm Assignment</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVE ASSIGNMENTS TABLE -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="fa fa-list"></i> Active Assignments</span>
+      <button class="btn btn-ghost btn-sm" onclick="renderAssignments()"><i class="fa fa-rotate"></i> Refresh</button>
+    </div>
+    <div id="assignments-panel">
+      <div class="table-wrap"><div id="assignments-table-wrap"></div></div>
+    </div>
+  </div>
+</main>
+
+<script src="../js/database.js"></script>
+<script src="../js/screen-detection.js"></script>
+<script>
+  let selectedDeviceId=null, selectedResponderId=null;
+
+  function checkAuth(){if(sessionStorage.getItem('current_role')!=='management')window.location.href='../index.html'}
+  function logout(){sessionStorage.clear();window.location.href='../index.html'}
+  function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('show')}
+  function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('show')}
+
+  function toast(msg,type='info'){
+    const t=document.createElement('div');t.className=`toast toast-${type}`;
+    const icons={success:'fa-circle-check',danger:'fa-circle-exclamation',info:'fa-circle-info'};
+    t.innerHTML=`<i class="fa ${icons[type]||icons.info}"></i> ${msg}`;
+    document.getElementById('toast-container').appendChild(t);
+    setTimeout(()=>{t.style.animation='toastOut .3s ease forwards';setTimeout(()=>t.remove(),300)},3200);
+  }
+
+  /* ── STEPPER ── */
+  function goStep(n){
+    for(let i=1;i<=3;i++){
+      const s=document.getElementById(`step-${i}`);
+      const p=document.getElementById(`step-panel-${i}`);
+      s.classList.remove('active','done');
+      p.style.display='none';
+    }
+    for(let i=1;i<=2;i++){
+      const l=document.getElementById(`line-${i}`);
+      l.classList.toggle('done',i<n);
+    }
+    document.getElementById(`step-${n}`).classList.add('active');
+    for(let i=1;i<n;i++) document.getElementById(`step-${i}`).classList.add('done');
+    document.getElementById(`step-panel-${n}`).style.display='block';
+    if(n===2) renderResponderPick();
+    if(n===3) populateConfirm();
+  }
+
+  function resetWizard(){
+    selectedDeviceId=null;selectedResponderId=null;
+    renderDevicePick();
+    goStep(1);
+  }
+
+  /* ── STEP 1: DEVICES ── */
+  function renderDevicePick(){
+    const devices=window.vitalwearDB.getDevices();
+    const available=devices.filter(d=>(d.dev_status||d.status)==='available');
+    const el=document.getElementById('device-pick-grid');
+    if(!available.length){
+      el.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:36px;color:var(--text-3)"><i class="fa fa-microchip" style="font-size:36px;opacity:.3;display:block;margin-bottom:12px"></i><strong>No available devices</strong><p style="font-size:12px;margin-top:6px">All devices are currently assigned or in maintenance.</p></div>`;
+      return;
+    }
+    el.innerHTML=available.map(d=>{
+      const id=d.dev_id||d.id;
+      const serial=d.dev_serial||d.serial;
+      const type=d.dev_type||d.type||'—';
+      const sel=selectedDeviceId===id;
+      return `<div class="pick-card ${sel?'selected':''}" onclick="pickDevice(${id},this)">
+        <div class="pick-inner">
+          <div><div class="pick-title">${serial}</div><div class="pick-sub">${type}</div></div>
+          <div class="pick-check"><i class="fa fa-check"></i></div>
+        </div>
+      </div>`;
+    }).join('');
+    document.getElementById('btn-step1-next').disabled=!selectedDeviceId;
+  }
+
+  function pickDevice(id,el){
+    selectedDeviceId=id;
+    document.querySelectorAll('#device-pick-grid .pick-card').forEach(c=>c.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('btn-step1-next').disabled=false;
+  }
+
+  /* ── STEP 2: RESPONDERS ONLY ── */
+  function renderResponderPick(){
+    const users=window.vitalwearDB.getUsers();
+    // ONLY responders; filter out those already with a device
+    const responders=(users.responder||[]).filter(r=>{
+      const active=r.active===undefined?true:!!r.active;
+      const hasDevice=r.assigned_device!=null&&r.assigned_device!==undefined&&r.assigned_device!=='';
+      return active&&!hasDevice;
+    });
+    const el=document.getElementById('responder-pick-grid');
+    if(!responders.length){
+      el.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:36px;color:var(--text-3)"><i class="fa fa-user-nurse" style="font-size:36px;opacity:.3;display:block;margin-bottom:12px"></i><strong>No available responders</strong><p style="font-size:12px;margin-top:6px">All active responders already have a device assigned.</p></div>`;
+      document.getElementById('btn-step2-next').disabled=true;
+      return;
+    }
+    el.innerHTML=responders.map(r=>{
+      const id=r.resp_id||r.id;
+      const name=r.resp_name||r.name;
+      const email=r.resp_email||r.email||r.resp_contact||'';
+      const sel=selectedResponderId===id;
+      return `<div class="pick-card ${sel?'selected':''}" onclick="pickResponder(${id},this)">
+        <div class="pick-inner">
+          <div><div class="pick-title">${name}</div><div class="pick-sub">${email}</div></div>
+          <div class="pick-check"><i class="fa fa-check"></i></div>
+        </div>
+      </div>`;
+    }).join('');
+    document.getElementById('btn-step2-next').disabled=!selectedResponderId;
+  }
+
+  function pickResponder(id,el){
+    selectedResponderId=id;
+    document.querySelectorAll('#responder-pick-grid .pick-card').forEach(c=>c.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById('btn-step2-next').disabled=false;
+  }
+
+  /* ── STEP 3: CONFIRM ── */
+  function populateConfirm(){
+    const devices=window.vitalwearDB.getDevices();
+    const d=devices.find(x=>(x.dev_id||x.id)===selectedDeviceId);
+    const users=window.vitalwearDB.getUsers();
+    const r=(users.responder||[]).find(x=>(x.resp_id||x.id)===selectedResponderId);
+    document.getElementById('confirm-serial').textContent=d?(d.dev_serial||d.serial):'—';
+    document.getElementById('confirm-type').textContent=d?(d.dev_type||d.type||'—'):'—';
+    document.getElementById('confirm-responder').textContent=r?(r.resp_name||r.name):'—';
+    document.getElementById('confirm-email').textContent=r?(r.resp_email||r.email||r.resp_contact||'—'):'—';
+    document.getElementById('confirm-date').textContent=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  }
+
+  function confirmAssignment(){
+    if(!selectedDeviceId||!selectedResponderId){toast('Please select both a device and a responder.','danger');return}
+    const ok=window.vitalwearDB.assignDevice(selectedDeviceId,selectedResponderId,'responder');
+    if(ok){
+      toast('Device assigned successfully!','success');
+      resetWizard();
+      renderAssignments();
+    } else {
+      toast('Assignment failed. Please try again.','danger');
+    }
+  }
+
+  /* ── ASSIGNMENTS TABLE ── */
+  function renderAssignments(){
+    const data=window.vitalwearDB.getData();
+    const logs=(data.device_logs||[]).filter(l=>!l.date_returned);
+    const devices=data.devices||[];
+    const users=window.vitalwearDB.getUsers();
+    const el=document.getElementById('assignments-table-wrap');
+    if(!logs.length){
+      el.innerHTML=`<div class="empty-state"><i class="fa fa-link"></i><h3>No active assignments</h3><p>No devices are currently assigned.</p></div>`;
+      return;
+    }
+    el.innerHTML=`<table>
+      <thead><tr>
+        <th>Device</th><th>Assigned To</th><th>Role</th><th>Assigned Date</th><th>Status</th><th>Action</th>
+      </tr></thead>
+      <tbody>${logs.map(log=>{
+        const dev=devices.find(d=>(d.dev_id||d.id)===log.device_id||(d.dev_id||d.id)===log.dev_id);
+        const serial=dev?(dev.dev_serial||dev.serial):'Unknown';
+        const userList=users[log.user_role]||users.responder||[];
+        const u=userList.find(x=>(x.resp_id||x.resc_id||x.id)===(log.user_id||log.resp_id));
+        const uname=u?(u.resp_name||u.resc_name||u.name):'Unknown';
+        const role=(log.user_role||'responder');
+        const dateAssigned=log.date_assigned?new Date(log.date_assigned).toLocaleDateString():'—';
+        return `<tr>
+          <td><strong>${serial}</strong></td>
+          <td>${uname}</td>
+          <td><span class="badge badge-sky">${role.charAt(0).toUpperCase()+role.slice(1)}</span></td>
+          <td>${dateAssigned}</td>
+          <td><span class="badge badge-success">Active</span></td>
+          <td><button class="btn btn-ghost btn-sm" onclick="markReturn(${log.log_id||log.id},'${serial}')"><i class="fa fa-rotate-left"></i> Return</button></td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>`;
+  }
+
+  function markReturn(logId,serial){
+    // Find the log and update date_returned
+    const data=window.vitalwearDB.getData();
+    const log=data.device_logs.find(l=>(l.log_id||l.id)===logId);
+    if(!log){toast('Assignment not found.','danger');return}
+    log.date_returned=new Date().toISOString().split('T')[0];
+    // update device status back to available
+    const dev=data.devices.find(d=>(d.dev_id||d.id)===(log.device_id||log.dev_id));
+    if(dev){dev.status='available';dev.dev_status='available'}
+    // clear responder assigned_device
+    const responders=data.users?(data.users.responder||[]):(window.vitalwearDB.getUsers().responder||[]);
+    const r=responders.find(x=>(x.resp_id||x.id)===(log.user_id||log.resp_id));
+    if(r){r.assigned_device=null}
+    window.vitalwearDB.saveData(data);
+    toast(`Device ${serial} marked as returned.`,'success');
+    renderAssignments();
+    renderDevicePick();
+  }
+
+  document.addEventListener('DOMContentLoaded',()=>{
+    if(window.screenDetector&&window.screenDetector.disableForSmallScreens())return;
+    checkAuth();
+    const role=sessionStorage.getItem('current_role');
+    const u=window.vitalwearDB.getUsers(role)[0]||{name:'Management'};
+    document.getElementById('tb-username').textContent=u.name;
+    document.getElementById('tb-avatar').textContent=u.name.charAt(0).toUpperCase();
+    renderDevicePick();
+    renderAssignments();
+  });
+</script>
+</body>
+</html>
